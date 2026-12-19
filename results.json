@@ -1,0 +1,41 @@
+{
+  "data": "synthetic topic documents (sports/technology/cooking/finance), seed=42",
+  "vocab_size": 58,
+  "n_train": 1500,
+  "n_test": 500,
+  "model": "transformer encoder from scratch (d_model=64, 4 heads, 2 layers), RANDOM-INIT FROZEN encoder (no pretraining), linear head trained",
+  "encoder_head_test_accuracy": 0.986,
+  "per_class_accuracy": {
+    "sports": 1.0,
+    "technology": 0.9769,
+    "cooking": 0.9916,
+    "finance": 0.9762
+  },
+  "bag_of_words_baseline_test_accuracy": 1.0,
+  "final_training_loss": 0.0323,
+  "example_document": "the chef shared a new recipe with sauce and flavour",
+  "example_prediction": "cooking",
+  "example_cls_attention_top_tokens": [
+    {
+      "token": "the",
+      "attention_from_cls": 0.1299
+    },
+    {
+      "token": "[CLS]",
+      "attention_from_cls": 0.1152
+    },
+    {
+      "token": "sauce",
+      "attention_from_cls": 0.1105
+    },
+    {
+      "token": "with",
+      "attention_from_cls": 0.1101
+    },
+    {
+      "token": "flavour",
+      "attention_from_cls": 0.1018
+    }
+  ],
+  "note": "NOT pretrained BERT; no BERT accuracy claimed. src/finetune_hf.py is optional and was NOT run."
+}
