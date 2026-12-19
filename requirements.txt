@@ -1,0 +1,4 @@
+numpy>=1.26
+# Optional, only for src/finetune_hf.py (not required to run train.py):
+# transformers
+# torch
