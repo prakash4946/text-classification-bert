@@ -18,7 +18,8 @@ EXAMPLE_DOC = "the chef shared a new recipe with sauce and flavour".split()
 def main() -> dict:
     docs, labels = generate_documents(n_per_class=500, seed=42)
     train_docs, y_train, test_docs, y_test = train_test_split(docs, labels)
-    vocab = Vocabulary(docs)
+    # Vocabulary from the training split only (no test-set leakage).
+    vocab = Vocabulary(train_docs)
     train_ids, train_mask = vocab.encode_batch(train_docs)
     test_ids, test_mask = vocab.encode_batch(test_docs)
 

@@ -30,19 +30,30 @@ def finetune_bert(
     train_texts: list[str],
     train_labels: list[int],
     checkpoint: str = "bert-base-uncased",
+    *,
+    revision: str,
     epochs: int = 3,
     learning_rate: float = 2e-5,
 ) -> None:
-    """Fine-tune a pretrained BERT checkpoint (requires transformers+torch)."""
+    """Fine-tune a pretrained BERT checkpoint (requires transformers+torch).
+
+    ``revision`` is required and must pin an immutable commit SHA: an
+    unpinned checkpoint can change (or be compromised) upstream, and
+    ``trust_remote_code`` stays off so loading never executes repo code.
+    """
+    if not isinstance(revision, str) or not revision.strip():
+        raise ValueError("revision must be a non-empty pinned commit SHA")
     if not HAS_HF:
         raise ImportError(
             "transformers/torch are not installed; this optional script "
             "was not run. Install them (ideally with GPU access) and "
             "supply a real labelled dataset to fine-tune BERT."
         )
-    tokenizer = AutoTokenizer.from_pretrained(checkpoint)
+    tokenizer = AutoTokenizer.from_pretrained(
+        checkpoint, revision=revision, trust_remote_code=False)
     model = AutoModelForSequenceClassification.from_pretrained(
-        checkpoint, num_labels=len(set(train_labels))
+        checkpoint, num_labels=len(set(train_labels)),
+        revision=revision, trust_remote_code=False,
     )
     encodings = tokenizer(
         train_texts, truncation=True, padding=True, return_tensors="pt"

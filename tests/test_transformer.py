@@ -48,7 +48,7 @@ class TestClassifier(unittest.TestCase):
     def setUpClass(cls):
         docs, labels = generate_documents(n_per_class=250, seed=5)
         train_docs, cls.y_train, test_docs, cls.y_test = train_test_split(docs, labels)
-        cls.vocab = Vocabulary(docs)
+        cls.vocab = Vocabulary(train_docs)
         train_ids, train_mask = cls.vocab.encode_batch(train_docs)
         cls.test_ids, cls.test_mask = cls.vocab.encode_batch(test_docs)
         cls.model = TransformerClassifier(len(cls.vocab)).fit_head(
@@ -75,6 +75,32 @@ class TestClassifier(unittest.TestCase):
     def test_hf_module_import_is_safe(self):
         self.assertIsInstance(HAS_HF, bool)
 
+
+
+class TestSecurityBounds(unittest.TestCase):
+    def test_finetune_requires_pinned_revision(self):
+        import inspect
+        from src.finetune_hf import finetune_bert
+        param = inspect.signature(finetune_bert).parameters["revision"]
+        self.assertIs(param.default, inspect.Parameter.empty)
+        with self.assertRaises(TypeError):
+            finetune_bert(["x"], [0])  # type: ignore[call-arg]
+        with self.assertRaises(ValueError):
+            finetune_bert(["x"], [0], revision="  ")
+
+    def test_finetune_disables_remote_code(self):
+        from pathlib import Path
+        source = Path("src/finetune_hf.py").read_text()
+        self.assertGreaterEqual(source.count("trust_remote_code=False"), 2)
+        self.assertGreaterEqual(source.count("revision=revision"), 2)
+
+    def test_vocabulary_built_from_train_only(self):
+        from pathlib import Path
+        self.assertIn("Vocabulary(train_docs)", Path("train.py").read_text())
+        vocab = Vocabulary([["goal", "match"]])
+        self.assertNotIn("testonlytoken", vocab.token_to_id)
+        ids, _ = vocab.encode_batch([["testonlytoken"]])
+        self.assertEqual(ids[0, 1], 1)  # [UNK]
 
 if __name__ == "__main__":
     unittest.main()
